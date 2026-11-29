@@ -1,0 +1,33 @@
+/* 共通ヘッダー */
+.app-header {
+  background-color: #26374a;
+  color: white;
+  min-height: 70px;
+}
+
+/* 仮ロゴ */
+.app-logo {
+  width: 40px;
+  height: 40px;
+  background-color: white;
+  border-radius: 8px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 22px;
+}
+
+/* アプリ名 */
+.app-header .navbar-brand {
+  color: white;
+  font-weight: bold;
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+
+/* 固定ヘッダーと本文の重なり防止 */
+body {
+  padding-top: 80px;
+}

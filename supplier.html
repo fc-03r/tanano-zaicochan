@@ -23,36 +23,53 @@
 
     <!-- Bootstrap CSSを読み込む -->
     <link rel="stylesheet" href="bootstrap.css" />
+    <!-- 自分で追加用CSS -->
+    <link rel="stylesheet" href="style.css" />
   </head>
 
   <body>
-    <h1>実装前デザイン</h1>
     <!--全ページ共通　header menu
     tanano zaico(ログインID) ざいこちゃん(名前任意表示) TOPメニュー
     アプリ内検索バー(拡張要素) ヘルプ一覧
     ここまで全ページ共通　header menu-->
-    <nav class="navbar navbar-dark" style="background-color: #26374a">
-      <div class="container">
-        <a class="navbar-brand" href="#">ZAICOちゃん</a>
 
-        <div>
-          <a href="#" class="text-white me-3">ホーム</a>
-          <a href="#" class="text-white">ログアウト</a>
+    <!-- 全ページ共通ヘッダー -->
+    <header class="navbar fixed-top app-header">
+      <div class="container-fluid">
+        <!-- ロゴとアプリ名 -->
+        <div class="d-flex align-items-center">
+          <div class="app-logo me-2">📦</div>
+          <a class="navbar-brand mb-0" href="#"> ZAICOちゃん </a>
         </div>
+
+        <!-- ログイン情報・メニュー -->
+        <div class="d-flex align-items-center gap-3">
+          <span>ログインID：zaico01</span>　<span>ざいこちゃん</span>
+
+          <a href="#" class="text-white"> メニュー </a>
+          <a href="#" class="text-white"> ヘルプ </a>
+          <a href="#" class="text-white"> ログアウト </a>
+        </div>
+
+        <!-- アプリ内検索 -->
+        <form class="d-flex">
+          <input
+            class="form-control"
+            type="search"
+            placeholder="アプリ内検索"
+          />
+
+          <button class="btn btn-light ms-2" type="submit">検索</button>
+        </form>
       </div>
-    </nav>
+    </header>
+
     <!--物品購入取引先情報ページ　-->
     <!--header menu
     会社名　検索バー()　検索結果数表示　使い方
 　　検索バー() 検索結果数表示 使い方
 　　ここまでheader menu-->
     <!--一覧情報取得表示-->
-    <div class="container-fluid p-3" style="background-color: #e8eef5">
-      <div class="container">
-        <h4>物品購入先取引情報一覧</h4>
-        <p class="mb-0">仕入先の登録・編集・一覧</p>
-      </div>
-    </div>
 
     <!-- Bootstrap JavaScriptを読み込む -->
     <script src="bootstrap.bundle.js"></script>
