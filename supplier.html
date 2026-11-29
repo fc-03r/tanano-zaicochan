@@ -32,7 +32,6 @@
     tanano zaico(ログインID) ざいこちゃん(名前任意表示) TOPメニュー
     アプリ内検索バー(拡張要素) ヘルプ一覧
     ここまで全ページ共通　header menu-->
-
     <!-- 全ページ共通ヘッダー -->
     <header class="navbar fixed-top app-header">
       <div class="container-fluid">
@@ -44,10 +43,12 @@
 
         <!-- ログイン情報・メニュー -->
         <div class="d-flex align-items-center gap-3">
-          <span>ログインID：zaico01</span>　<span>ざいこちゃん</span>
+          <span>ログインID：zaico01</span>
+          <span>ざいこちゃん</span>
 
           <a href="#" class="text-white"> メニュー </a>
           <a href="#" class="text-white"> ヘルプ </a>
+          <a href="#" class="text-white"> バグ・不具合報告 </a>
           <a href="#" class="text-white"> ログアウト </a>
         </div>
 
@@ -63,6 +64,42 @@
         </form>
       </div>
     </header>
+    <!-- 物品購入取引先情報ページ用 メインエリア -->
+    <main class="container-fluid page-main">
+      <!-- 物品購入取引先情報ページ 固有ヘッダー -->
+      <div
+        class="page-header page-header-supplier d-flex flex-wrap align-items-center justify-content-between gap-2"
+      >
+        <!-- 左側：ページ内検索・検索結果数・使い方 -->
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <form class="d-flex align-items-center gap-2">
+            <input
+              class="form-control"
+              type="search"
+              placeholder="会社名・電話番号・住所で検索"
+            />
+            <button class="btn btn-primary" type="submit">検索</button>
+          </form>
+
+          <!-- 検索結果数表示 -->
+          <span class="text-muted small ms-1">検索結果：0件</span>
+
+          <!-- 使い方リンク -->
+          <a href="#" class="small ms-2">使い方</a>
+        </div>
+
+        <!-- 右側：新規登録・一覧削除 -->
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-success" type="button">新規登録</button>
+          <button class="btn btn-outline-danger" type="button">一覧削除</button>
+        </div>
+      </div>
+
+      <!-- この下に、物品購入取引先の一覧テーブルなどを置いていきます -->
+      <div class="page-body">
+        <!-- 一覧表示エリア -->
+      </div>
+    </main>
 
     <!--物品購入取引先情報ページ　-->
     <!--header menu

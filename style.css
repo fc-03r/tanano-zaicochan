@@ -5,6 +5,20 @@
   min-height: 70px;
 }
 
+/* アプリ名 */
+.app-header .navbar-brand {
+  color: white;
+  font-weight: bold;
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+
+/* ヘッダー内部の左右余白 */
+.app-header .container-fluid {
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
 /* 仮ロゴ */
 .app-logo {
   width: 40px;
@@ -19,15 +33,47 @@
   font-size: 22px;
 }
 
-/* アプリ名 */
-.app-header .navbar-brand {
-  color: white;
-  font-weight: bold;
-  font-size: 1.3rem;
-  text-decoration: none;
+/* ページ全体：固定ヘッダー(70px)分の余白だけ確保 */
+body {
+  padding-top: 78px;
+  padding-left: 0;
+  padding-right: 0;
 }
 
-/* 固定ヘッダーと本文の重なり防止 */
-body {
-  padding-top: 80px;
+/* メインエリア：二重のpadding-topを防ぐため0にする */
+.page-main {
+  padding-top: 0;
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
+/* 固有ページヘッダー：bodyの左右余白(30px)を打ち消して端まで広げる */
+.page-header {
+  margin-left: -30px;
+  margin-right: -30px;
+  padding: 12px 30px;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-top: 1px solid #d0d7de;
+  border-bottom: 1px solid #d0d7de;
+}
+/* 物品購入取引先ページ用：共通ヘッダーと区別するための背景色 */
+.page-header-supplier {
+  background-color: #eef5ff;
+}
+
+/* スマートフォン・狭い画面 */
+@media (max-width: 768px) {
+  body {
+    padding-top: 78px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .app-header .container-fluid,
+  .page-main {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
 }
