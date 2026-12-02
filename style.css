@@ -77,3 +77,29 @@ body {
     padding-right: 15px;
   }
 }
+
+/* サプライヤー一覧テーブルの調整 */
+.supplier-table th {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  color: #495057;
+}
+
+/* コピーボタンを控えめにしてホバーで目立たせる */
+.btn-copy {
+  padding: 0 4px;
+  font-size: 0.8rem;
+  opacity: 0.5;
+  border: none;
+  background: transparent;
+}
+
+.btn-copy:hover {
+  opacity: 1;
+  background-color: #e9ecef;
+}
+
+/* アコーディオン展開時のホバー色固定（背景がチカチカするのを防ぐ） */
+.table-hover > tbody > tr.detail-row:hover > * {
+  --bs-table-accent-bg: transparent;
+}
