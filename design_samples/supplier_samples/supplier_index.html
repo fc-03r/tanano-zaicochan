@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>パーツ結合表示サンプル</title>
+
+    <!-- Bootstrap CSSを読み込む -->
+    <link rel="stylesheet" href="../../bootstrap.css" />
+    <!-- 自分で追加用CSS -->
+    <link rel="stylesheet" href="../../style.css" />
+  </head>
+
+  <body>
+    <!-- 1. 共通ヘッダー（画面幅いっぱい） -->
+    <div id="common-header"></div>
+
+    <!-- 2. ページ固有ヘッダー（<main> の外に出すことで背景色・上下線が画面幅いっぱいに広がる） -->
+    <div id="supplier-header"></div>
+
+    <!-- 3. 一覧本体（左右余白 10px の中で文字・表を揃える） -->
+    <main class="container-fluid page-main">
+      <div id="supplier-main"></div>
+    </main>
+
+    <!-- 将来フッターを追加する場合はここに配置 -->
+    <!-- <div id="common-footer"></div> -->
+
+    <!-- Bootstrap JavaScriptを読み込む -->
+    <script src="../../bootstrap.bundle.js"></script>
+
+    <!-- 各HTMLパーツを順番に読み込む -->
+    <script>
+      async function loadPart(url, targetId) {
+        const res = await fetch(url);
+        const html = await res.text();
+        document.getElementById(targetId).innerHTML = html;
+      }
+
+      (async () => {
+        await loadPart("../layout_samples/header_common.html", "common-header");
+        await loadPart("./supplier_header.html", "supplier-header");
+        await loadPart("./supplier_main.html", "supplier-main");
+      })();
+    </script>
+  </body>
+</html>

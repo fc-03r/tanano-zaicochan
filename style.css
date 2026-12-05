@@ -39,28 +39,44 @@ body {
   padding-left: 0;
   padding-right: 0;
 }
+html,
+body {
+  overflow-x: hidden;
+}
 
 /* メインエリア：二重のpadding-topを防ぐため0にする */
 .page-main {
   padding-top: 0;
-  padding-left: 30px;
-  padding-right: 30px;
+  padding-left: 10px;
+  padding-right: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
-/* 固有ページヘッダー：bodyの左右余白(30px)を打ち消して端まで広げる */
+/* 固有ページヘッダー：背景は横幅いっぱい、中身には左右余白をつける */
 .page-header {
-  margin-left: -30px;
-  margin-right: -30px;
-  padding: 12px 30px;
+  margin-left: 0;
+  margin-right: 0;
+  padding: 16px 20px; /* 上下16px・左右30pxの基本余白 */
   border-radius: 0;
   border-left: none;
   border-right: none;
   border-top: 1px solid #d0d7de;
   border-bottom: 1px solid #d0d7de;
 }
-/* 物品購入取引先ページ用：共通ヘッダーと区別するための背景色 */
+
 .page-header-supplier {
-  background-color: #eef5ff;
+  background-color: #e1ecfa;
+  margin-left: -50px;
+  margin-right: -50px;
+  /* 左右は 50px（親余白分）+ 文字用の余白（例：30px）= 80px などにすると文字が内側に入る */
+  padding: 14px 70px;
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    padding: 12px 15px;
+  }
 }
 
 /* スマートフォン・狭い画面 */
@@ -102,4 +118,27 @@ body {
 /* アコーディオン展開時のホバー色固定（背景がチカチカするのを防ぐ） */
 .table-hover > tbody > tr.detail-row:hover > * {
   --bs-table-accent-bg: transparent;
+}
+
+/* 列ヘッダーの並び替えボタン */
+.sort-btns {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 0.7;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.btn-sort {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 0.6rem;
+  color: #adb5bd;
+  cursor: pointer;
+}
+
+.btn-sort:hover,
+.btn-sort.active {
+  color: #0d6efd;
 }

@@ -1,0 +1,772 @@
+ <!-- 物品購入取引先情報ページ用 メインエリア -->
+    <main class="container-fluid page-main">
+      <div class="page-body mt-3">
+        <!-- ▼ パーツ2：テーブル上部ツールバー ▼ -->
+        <div
+          class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2"
+        >
+          <!-- 左：フィルター・並び替え・表示件数 -->
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <select class="form-select form-select-sm w-auto">
+              <option selected>営業状況：すべて</option>
+              <option value="open">営業中のみ</option>
+              <option value="closed">営業時間外・定休日</option>
+            </select>
+
+            <select class="form-select form-select-sm w-auto">
+              <option selected>並び替え：更新日が新しい順</option>
+              <option value="name">会社名順（あいうえお）</option>
+              <option value="old">更新日が古い順</option>
+            </select>
+
+            <div class="d-flex align-items-center gap-1 small text-muted">
+              <span>表示：</span>
+              <select
+                class="form-select form-select-sm w-auto"
+                aria-label="表示件数"
+              >
+                <option value="10" selected>10件</option>
+                <option value="20">20件</option>
+                <option value="50">50件</option>
+                <option value="100">100件</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 右：表示項目・絞り込み／削除履歴 -->
+          <div class="d-flex align-items-center gap-2">
+            <div class="dropdown">
+              <button
+                class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                data-bs-auto-close="outside"
+              >
+                表示項目・絞り込み
+                <span class="badge bg-primary ms-1">1</span>
+              </button>
+
+              <div
+                class="dropdown-menu dropdown-menu-end p-3 shadow-sm"
+                style="min-width: 340px"
+              >
+                <div
+                  class="d-flex justify-content-between align-items-center mb-2"
+                >
+                  <span class="fw-bold small text-muted"
+                    >表示列と条件絞り込み</span
+                  >
+                  <button
+                    type="button"
+                    class="btn btn-link btn-sm p-0 text-decoration-none"
+                    style="font-size: 0.75rem"
+                  >
+                    条件クリア
+                  </button>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                  <div
+                    class="d-flex align-items-center justify-content-between gap-2"
+                  >
+                    <div class="form-check mb-0 text-nowrap">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="colCompany"
+                        checked
+                        disabled
+                      />
+                      <label class="form-check-label small" for="colCompany"
+                        >会社名</label
+                      >
+                    </div>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      style="width: 185px"
+                      placeholder="会社名で絞り込み"
+                    />
+                  </div>
+
+                  <div
+                    class="d-flex align-items-center justify-content-between gap-2"
+                  >
+                    <div class="form-check mb-0 text-nowrap">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="colHours"
+                        checked
+                      />
+                      <label class="form-check-label small" for="colHours"
+                        >営業時間</label
+                      >
+                    </div>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      style="width: 185px"
+                      placeholder="例：09:00、土日祝休"
+                    />
+                  </div>
+
+                  <div
+                    class="d-flex align-items-center justify-content-between gap-2"
+                  >
+                    <div class="form-check mb-0 text-nowrap">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="colTel"
+                        checked
+                      />
+                      <label class="form-check-label small" for="colTel"
+                        >電話番号</label
+                      >
+                    </div>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      style="width: 185px"
+                      placeholder="市外局番・番号で絞り込み"
+                    />
+                  </div>
+
+                  <div
+                    class="d-flex align-items-center justify-content-between gap-2"
+                  >
+                    <div class="form-check mb-0 text-nowrap">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="colEmail"
+                        checked
+                      />
+                      <label class="form-check-label small" for="colEmail"
+                        >メールアドレス</label
+                      >
+                    </div>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      style="width: 185px"
+                      placeholder="ドメイン等で絞り込み"
+                    />
+                  </div>
+
+                  <div
+                    class="d-flex align-items-center justify-content-between gap-2"
+                  >
+                    <div class="form-check mb-0 text-nowrap">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="colUrl"
+                        checked
+                      />
+                      <label class="form-check-label small" for="colUrl"
+                        >URL</label
+                      >
+                    </div>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      style="width: 185px"
+                      placeholder="URLで絞り込み"
+                    />
+                  </div>
+
+                  <div
+                    class="d-flex align-items-center justify-content-between gap-2"
+                  >
+                    <div class="form-check mb-0 text-nowrap">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="colAddress"
+                        checked
+                      />
+                      <label class="form-check-label small" for="colAddress"
+                        >住所</label
+                      >
+                    </div>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      style="width: 185px"
+                      placeholder="例：東京、千代田区"
+                      value="東京"
+                    />
+                  </div>
+
+                  <div
+                    class="d-flex align-items-center justify-content-between gap-2"
+                  >
+                    <div class="form-check mb-0 text-nowrap">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="colUpdated"
+                        checked
+                      />
+                      <label class="form-check-label small" for="colUpdated"
+                        >情報更新日</label
+                      >
+                    </div>
+                    <input
+                      type="date"
+                      class="form-control form-control-sm"
+                      style="width: 185px"
+                      aria-label="更新日で絞り込み"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              class="btn btn-outline-secondary btn-sm"
+              type="button"
+              data-bs-toggle="modal"
+              data-bs-target="#trashModal"
+            >
+              削除履歴・復元 <span class="badge bg-secondary">2</span>
+            </button>
+          </div>
+        </div>
+        <!-- ▲ パーツ2 ここまで ▲ -->
+
+        <!-- ▼ パーツ3：サプライヤー一覧テーブル＆詳細アコーディオン ▼ -->
+        <div class="table-responsive bg-white border rounded shadow-sm">
+          <table class="table table-hover align-middle mb-0 supplier-table">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 40px">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    title="すべて選択"
+                  />
+                </th>
+                <th>
+                  <div class="d-inline-flex align-items-center">
+                    <span>会社名</span>
+                    <span class="sort-btns">
+                      <button type="button" class="btn-sort" title="昇順">
+                        ▲
+                      </button>
+                      <button type="button" class="btn-sort" title="降順">
+                        ▼
+                      </button>
+                    </span>
+                  </div>
+                </th>
+                <th>
+                  <div class="d-inline-flex align-items-center">
+                    <span>本日の営業状況</span>
+                    <span class="sort-btns">
+                      <button type="button" class="btn-sort" title="昇順">
+                        ▲
+                      </button>
+                      <button type="button" class="btn-sort" title="降順">
+                        ▼
+                      </button>
+                    </span>
+                  </div>
+                </th>
+                <th>
+                  <div class="d-inline-flex align-items-center">
+                    <span>営業時間</span>
+                    <span class="sort-btns">
+                      <button type="button" class="btn-sort" title="昇順">
+                        ▲
+                      </button>
+                      <button type="button" class="btn-sort" title="降順">
+                        ▼
+                      </button>
+                    </span>
+                  </div>
+                </th>
+                <th>
+                  <div class="d-inline-flex align-items-center">
+                    <span>電話番号</span>
+                    <span class="sort-btns">
+                      <button type="button" class="btn-sort" title="昇順">
+                        ▲
+                      </button>
+                      <button type="button" class="btn-sort" title="降順">
+                        ▼
+                      </button>
+                    </span>
+                  </div>
+                </th>
+                <th>
+                  <div class="d-inline-flex align-items-center">
+                    <span>メールアドレス</span>
+                    <span class="sort-btns">
+                      <button type="button" class="btn-sort" title="昇順">
+                        ▲
+                      </button>
+                      <button type="button" class="btn-sort" title="降順">
+                        ▼
+                      </button>
+                    </span>
+                  </div>
+                </th>
+                <th>
+                  <div class="d-inline-flex align-items-center">
+                    <span>URL</span>
+                    <span class="sort-btns">
+                      <button type="button" class="btn-sort" title="昇順">
+                        ▲
+                      </button>
+                      <button type="button" class="btn-sort" title="降順">
+                        ▼
+                      </button>
+                    </span>
+                  </div>
+                </th>
+                <th>
+                  <div class="d-inline-flex align-items-center">
+                    <span>住所</span>
+                    <span class="sort-btns">
+                      <button type="button" class="btn-sort" title="昇順">
+                        ▲
+                      </button>
+                      <button type="button" class="btn-sort" title="降順">
+                        ▼
+                      </button>
+                    </span>
+                  </div>
+                </th>
+                <th>
+                  <div class="d-inline-flex align-items-center">
+                    <span>更新日</span>
+                    <span class="sort-btns">
+                      <button type="button" class="btn-sort" title="昇順">
+                        ▲
+                      </button>
+                      <button type="button" class="btn-sort" title="降順">
+                        ▼
+                      </button>
+                    </span>
+                  </div>
+                </th>
+                <th class="text-end" style="width: 190px">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- 1社目：メイン行 -->
+              <tr>
+                <td><input class="form-check-input" type="checkbox" /></td>
+                <td>
+                  <div
+                    class="text-muted"
+                    style="font-size: 0.72rem; line-height: 1.1"
+                  >
+                    かぶしきがいしゃさんぷるこんぽうしざい
+                  </div>
+                  <a href="#" class="fw-bold text-decoration-none text-dark"
+                    >株式会社サンプル梱包資材</a
+                  >
+                </td>
+                <td>
+                  <span class="badge bg-success">営業中</span>
+                </td>
+                <td class="small">
+                  09:00〜18:00<br /><span class="text-muted">(土日祝休)</span>
+                </td>
+                <td class="text-nowrap">
+                  <span class="small">03-1234-5678</span>
+                  <button
+                    class="btn btn-sm btn-copy"
+                    type="button"
+                    title="電話番号をコピー"
+                  >
+                    📋
+                  </button>
+                </td>
+                <td class="text-nowrap">
+                  <span class="small">order@sample-box.co.jp</span>
+                  <button
+                    class="btn btn-sm btn-copy"
+                    type="button"
+                    title="メールをコピー"
+                  >
+                    📋
+                  </button>
+                </td>
+                <td>
+                  <a
+                    href="#"
+                    target="_blank"
+                    class="btn btn-outline-primary btn-sm py-0 px-2"
+                    >サイト</a
+                  >
+                  <button
+                    class="btn btn-sm btn-copy"
+                    type="button"
+                    title="URLをコピー"
+                  >
+                    📋
+                  </button>
+                </td>
+                <td class="small">
+                  <div class="text-muted" style="font-size: 0.75rem">
+                    〒100-0005
+                    <button
+                      class="btn btn-sm btn-copy py-0"
+                      type="button"
+                      title="郵便番号をコピー"
+                    >
+                      📋
+                    </button>
+                  </div>
+                  <div>
+                    東京都千代田区丸の内1-1-1
+                    <button
+                      class="btn btn-sm btn-copy"
+                      type="button"
+                      title="住所をコピー"
+                    >
+                      📋
+                    </button>
+                  </div>
+                </td>
+                <td class="small text-muted">2026/12/01</td>
+                <td class="text-end text-nowrap">
+                  <button
+                    class="btn btn-outline-primary btn-sm"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#detail-1"
+                    aria-expanded="false"
+                  >
+                    詳細・担当者
+                  </button>
+                  <button
+                    class="btn btn-outline-secondary btn-sm"
+                    type="button"
+                  >
+                    編集
+                  </button>
+                  <button class="btn btn-outline-danger btn-sm" type="button">
+                    削除
+                  </button>
+                </td>
+              </tr>
+
+              <!-- 1社目：アコーディオン詳細行 -->
+              <tr class="collapse detail-row" id="detail-1">
+                <td colspan="10" class="p-0">
+                  <div class="p-3 bg-light border-bottom">
+                    <div class="row g-3">
+                      <!-- 左側：取引条件・会社備考 -->
+                      <div class="col-md-5">
+                        <div class="card h-100 border-0 shadow-sm">
+                          <div class="card-body py-2 px-3">
+                            <h6
+                              class="card-title small fw-bold text-primary mb-2"
+                            >
+                              📌 取引条件・会社備考
+                            </h6>
+                            <dl class="row small mb-0 gy-1">
+                              <dt class="col-4 text-muted fw-normal">
+                                支払条件
+                              </dt>
+                              <dd class="col-8 mb-0">月末締め翌月末払い</dd>
+
+                              <dt class="col-4 text-muted fw-normal">
+                                送料・配送
+                              </dt>
+                              <dd class="col-8 mb-0">
+                                ダンボール100枚以上で送料無料
+                              </dd>
+
+                              <dt class="col-4 text-muted fw-normal">
+                                出荷・納期メモ
+                              </dt>
+                              <dd class="col-8 mb-0">
+                                午前11時までの発注で当日出荷
+                              </dd>
+
+                              <dt class="col-4 text-muted fw-normal">実納期</dt>
+                              <dd class="col-8 mb-0">
+                                平均何日（実績から平均算出）
+                              </dd>
+
+                              <dt class="col-4 text-muted fw-normal">
+                                備考・特記事項
+                              </dt>
+                              <dd class="col-8 mb-0">
+                                特注サイズはロット相談可。担当者の返信が早い。
+                              </dd>
+                            </dl>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- 右側：物品購入取引先担当者情報 -->
+                      <div class="col-md-7">
+                        <div class="card h-100 border-0 shadow-sm">
+                          <div class="card-body py-2 px-3">
+                            <div
+                              class="d-flex justify-content-between align-items-center mb-2"
+                            >
+                              <h6
+                                class="card-title small fw-bold text-primary mb-0"
+                              >
+                                👤 担当者情報
+                              </h6>
+                              <button
+                                class="btn btn-outline-primary btn-sm py-0"
+                                style="font-size: 0.75rem"
+                              >
+                                + 担当者追加
+                              </button>
+                            </div>
+                            <table
+                              class="table table-sm table-bordered mb-0 bg-white small"
+                            >
+                              <thead class="table-secondary">
+                                <tr>
+                                  <th>担当者名（ふりがな）</th>
+                                  <th>性別</th>
+                                  <th>直通電話</th>
+                                  <th>メールアドレス</th>
+                                  <th>備考</th>
+                                  <th>更新日</th>
+                                  <th class="text-center">操作</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr>
+                                  <td>
+                                    <div
+                                      class="text-muted"
+                                      style="
+                                        font-size: 0.7rem;
+                                        line-height: 1.1;
+                                      "
+                                    >
+                                      たなか たろう
+                                    </div>
+                                    <strong>田中 太郎</strong>
+                                  </td>
+                                  <td>男性</td>
+                                  <td class="text-nowrap">
+                                    090-1111-2222
+                                    <button class="btn btn-sm btn-copy p-0">
+                                      📋
+                                    </button>
+                                  </td>
+                                  <td class="text-nowrap">
+                                    tanaka@sample-box.co.jp
+                                    <button class="btn btn-sm btn-copy p-0">
+                                      📋
+                                    </button>
+                                  </td>
+                                  <td>営業担当（レスポンス早い）</td>
+                                  <td class="text-muted">2026/11/15</td>
+                                  <td class="text-center text-nowrap">
+                                    <button
+                                      type="button"
+                                      class="btn btn-outline-danger btn-sm py-0 px-1"
+                                      style="font-size: 0.75rem"
+                                      title="担当者を削除"
+                                    >
+                                      削除
+                                    </button>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 直近購入部品履歴・在庫状況 -->
+                    <div class="row mt-3">
+                      <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                          <div class="card-body py-2 px-3">
+                            <div
+                              class="d-flex justify-content-between align-items-center"
+                            >
+                              <h6
+                                class="card-title small fw-bold text-primary mb-0"
+                              >
+                                📦 直近購入部品履歴・在庫状況
+                              </h6>
+                              <button
+                                class="btn btn-outline-primary btn-sm py-0"
+                                style="font-size: 0.78rem"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#recent-orders-1"
+                                aria-expanded="false"
+                              >
+                                直近取引情報を開く
+                              </button>
+                            </div>
+
+                            <div class="collapse mt-2" id="recent-orders-1">
+                              <div class="border rounded bg-light p-2 small">
+                                <div
+                                  class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2"
+                                >
+                                  <div
+                                    class="d-flex flex-wrap align-items-center gap-3"
+                                  >
+                                    <span
+                                      ><strong>発注番号：</strong
+                                      >PO-20261120-01</span
+                                    >
+                                    <span>
+                                      <strong>社内部品番号：</strong>
+                                      <a
+                                        href="#"
+                                        class="text-decoration-none fw-bold"
+                                        >PRT-A102</a
+                                      >
+                                    </span>
+                                    <span class="text-muted"
+                                      >発注日：2026/11/20</span
+                                    >
+                                    <span class="text-muted"
+                                      >入荷日：2026/11/25</span
+                                    >
+                                  </div>
+
+                                  <div
+                                    class="d-flex flex-wrap align-items-center gap-2"
+                                  >
+                                    <span class="badge bg-secondary ms-1"
+                                      >使用中止</span
+                                    >
+                                    <span class="badge bg-info text-dark"
+                                      >分納対応中</span
+                                    >
+                                  </div>
+                                </div>
+
+                                <div class="row g-2">
+                                  <!-- 表1：発注・入荷・検品 -->
+                                  <div class="col-xl-6">
+                                    <div class="table-responsive">
+                                      <table
+                                        class="table table-sm table-bordered mb-0 bg-white small text-nowrap"
+                                      >
+                                        <thead class="table-secondary">
+                                          <tr>
+                                            <th class="text-end">購入数</th>
+                                            <th class="text-end">入荷数</th>
+                                            <th class="text-end">発注残</th>
+                                            <th class="text-end">検査前在庫</th>
+                                            <th class="text-end">検査合格数</th>
+                                            <th class="text-end">検査NG</th>
+                                            <th class="text-end">
+                                              再利用保留数
+                                            </th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          <tr>
+                                            <td class="text-end fw-bold">
+                                              500
+                                            </td>
+                                            <td class="text-end fw-bold">
+                                              300
+                                            </td>
+                                            <td
+                                              class="text-end text-primary fw-bold"
+                                            >
+                                              200
+                                            </td>
+                                            <td class="text-end">50</td>
+                                            <td class="text-end">240</td>
+                                            <td
+                                              class="text-end text-danger fw-bold"
+                                            >
+                                              10
+                                            </td>
+                                            <td
+                                              class="text-end text-danger fw-bold"
+                                            >
+                                              (3)
+                                            </td>
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  </div>
+
+                                  <!-- 表2：在庫・消費内訳 -->
+                                  <div class="col-xl-6">
+                                    <div class="table-responsive">
+                                      <table
+                                        class="table table-sm table-bordered mb-0 bg-white small text-nowrap"
+                                      >
+                                        <thead class="table-secondary">
+                                          <tr>
+                                            <th class="text-end">
+                                              資材在庫(投入可能数)
+                                            </th>
+                                            <th class="text-end">
+                                              払出済在庫(製造在庫)
+                                            </th>
+                                            <th class="text-end">
+                                              組付仕掛在庫
+                                            </th>
+                                            <th class="text-end">仕損在庫</th>
+                                            <th class="text-end">
+                                              メーカー返却
+                                            </th>
+                                            <th class="text-end">廃棄</th>
+                                            <th class="text-end">
+                                              使用済み数量
+                                            </th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          <tr>
+                                            <td
+                                              class="text-end text-primary fw-bold"
+                                            >
+                                              165
+                                            </td>
+                                            <td
+                                              class="text-end text-success fw-bold"
+                                            >
+                                              40
+                                            </td>
+                                            <td class="text-end">10</td>
+                                            <td class="text-end">5</td>
+                                            <td class="text-end">0</td>
+                                            <td class="text-end">0</td>
+                                            <td class="text-end text-muted">
+                                              20
+                                            </td>
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- ▲ パーツ3 ここまで ▲ -->
+      </div>
+    </main>

@@ -1,0 +1,33 @@
+  <body>
+    <main class="container-fluid page-main">
+      <!-- ▼ 物品購入取引先情報ページ 固有ヘッダー本体 ▼ -->
+      <div
+        class="page-header page-header-supplier d-flex flex-wrap align-items-center justify-content-between gap-2"
+      >
+        <!-- 左側：ページ内検索・検索結果数・使い方 -->
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          物品購入取引先情報一覧
+          <form class="d-flex align-items-center gap-2">
+            <input
+              class="form-control"
+              type="search"
+              placeholder="会社名等の情報で検索"
+            />
+            <button class="btn btn-primary" type="submit">検索</button>
+          </form>
+
+          <!-- 検索結果数表示 -->
+          <span class="text-muted small ms-1">検索結果：0件</span>
+
+          <!-- 使い方リンク -->
+          <a href="#" class="small ms-2">使い方</a>
+        </div>
+
+        <!-- 右側：新規登録・一覧削除 -->
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-success" type="button">新規登録</button>
+          <button class="btn btn-outline-danger" type="button">一覧削除</button>
+        </div>
+      </div>
+      <!-- ▲ 物品購入取引先情報ページ 固有ヘッダー本体 ▲ -->
+    </main>
