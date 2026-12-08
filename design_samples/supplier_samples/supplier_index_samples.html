@@ -14,14 +14,14 @@
 
   <body>
     <!-- 1. 共通ヘッダー（画面幅いっぱい） -->
-    <div id="common-header"></div>
+    <div id="common-header_samples"></div>
 
     <!-- 2. ページ固有ヘッダー（<main> の外に出すことで背景色・上下線が画面幅いっぱいに広がる） -->
-    <div id="supplier-header"></div>
+    <div id="supplier-header_samples"></div>
 
     <!-- 3. 一覧本体（左右余白 10px の中で文字・表を揃える） -->
     <main class="container-fluid page-main">
-      <div id="supplier-main"></div>
+      <div id="supplier-main_samples"></div>
     </main>
 
     <!-- 将来フッターを追加する場合はここに配置 -->
@@ -39,9 +39,9 @@
       }
 
       (async () => {
-        await loadPart("../layout_samples/header_common.html", "common-header");
-        await loadPart("./supplier_header.html", "supplier-header");
-        await loadPart("./supplier_main.html", "supplier-main");
+        await loadPart("../layout_samples/header_common_samples.html", "common-header_samples");
+        await loadPart("./supplier_header_samples.html", "supplier-header_samples");
+        await loadPart("./supplier_main_samples.html", "supplier-main_samples");
       })();
     </script>
   </body>
