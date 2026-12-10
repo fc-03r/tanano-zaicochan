@@ -21,28 +21,16 @@
 
     <!-- 3. 一覧本体（左右余白 10px の中で文字・表を揃える） -->
     <main class="container-fluid page-main">
+      <!-- 新規登録アコーディオンの読み込み先（一覧の上に展開し、下の一覧を参照できる） -->
+      <div id="supplier-new-form_samples"></div>
+
+      <!-- 既存の一覧本体 -->
       <div id="supplier-main_samples"></div>
     </main>
 
-    <!-- 将来フッターを追加する場合はここに配置 -->
-    <!-- <div id="common-footer"></div> -->
-
     <!-- Bootstrap JavaScriptを読み込む -->
     <script src="../../bootstrap.bundle.js"></script>
-
-    <!-- 各HTMLパーツを順番に読み込む -->
-    <script>
-      async function loadPart(url, targetId) {
-        const res = await fetch(url);
-        const html = await res.text();
-        document.getElementById(targetId).innerHTML = html;
-      }
-
-      (async () => {
-        await loadPart("../layout_samples/header_common_samples.html", "common-header_samples");
-        await loadPart("./supplier_header_samples.html", "supplier-header_samples");
-        await loadPart("./supplier_main_samples.html", "supplier-main_samples");
-      })();
-    </script>
+    <!-- パーツ読み込み＆フォーム操作用スクリプト -->
+    <script src="./supplier_form.js"></script>
   </body>
 </html>

@@ -1,34 +1,355 @@
-<!doctype html>
-<html lang="ja">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- 3. メインエリア -->
+    <main class="container-fluid page-main mt-3">
+      <!-- インライン新規登録パネル（アコーディオン：初期状態は閉じておく） -->
+<div class="collapse mb-4" id="newSupplierPanel">
+  <div class="card border-success shadow-sm">
+    <div
+      class="card-header bg-success bg-opacity-10 d-flex justify-content-between align-items-center py-2"
+    >
+      <span class="fw-bold text-success"
+        >📝 新規取引先登録（下の一覧を参照しながら入力できます）</span
+      >
+      <button
+        type="button"
+        class="btn-close"
+        data-bs-toggle="collapse"
+        data-bs-target="#newSupplierPanel"
+        aria-label="閉じる"
+      ></button>
+    </div>
 
-    <title>物品購入取引先新規登録画面</title>
+          <div class="card-body">
+            <!-- 複数社登録に対応するためのカードコンテナ -->
+            <div id="supplier-form-list">
+              <!-- 1社分の登録カード -->
+              <div
+                class="supplier-entry border rounded p-3 mb-3 bg-light bg-opacity-50"
+              >
+                <div
+                  class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom"
+                >
+                  <span class="badge bg-secondary entry-number">取引先 #1</span>
+                  <div
+                    class="btn-group btn-group-sm"
+                    role="group"
+                    aria-label="国内外区分"
+                  >
+                    <input
+                      type="radio"
+                      class="btn-check"
+                      name="region_1"
+                      id="domestic_1"
+                      checked
+                    />
+                    <label class="btn btn-outline-secondary" for="domestic_1"
+                      >🇯🇵 国内</label
+                    >
 
-    <!-- Bootstrap CSSを読み込む -->
-    <link rel="stylesheet" href="../../bootstrap.css" />
-    <!-- 自分で追加用CSS -->
-    <link rel="stylesheet" href="../../style.css" />
-  </head>
-  <body>
-    <!--入力項目
-  ・会社名　・会社名ふりがな
-  ・郵便番号（住所入力後にボタン押しで自動取得OR郵便番号入力で住所途中まで自動取得？）
-  ・住所ふりがな
-  ・住所（海外サプライヤーの住所扱いはどうする？）
-  ・メールアドレス　・URL（ホームページ）
-  ・電話番号
-  ・営業時間（海外サプライヤーの場合は現地時差との営業状態をどう表示する？）
-  ・定休日
-  ・送料（配送条件：例10箱以上購入で送料無料）
-  ・納期出荷メモ（例：午前10：00までの注文で当日15：00出荷）
-  ・支払条件（例：月末締め翌月20日払い）
-  ・備考メモ（その他自由記載欄）
-  
-  -->
+                    <input
+                      type="radio"
+                      class="btn-check"
+                      name="region_1"
+                      id="overseas_1"
+                    />
+                    <label class="btn btn-outline-secondary" for="overseas_1"
+                      >🌐 海外</label
+                    >
+                  </div>
+                </div>
 
-    <!-- Bootstrap JavaScriptを読み込む -->
+                <div class="row g-2">
+                  <!-- 会社名・ふりがな（必須） -->
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold mb-1">
+                      会社名 <span class="badge bg-danger">必須</span>
+                    </label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="例：株式会社サンプル商事"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold mb-1">
+                      会社名ふりがな（カタカナ可）
+                      <span class="badge bg-danger">必須</span>
+                    </label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="例：かぶしきがいしゃさんぷるしょうじ"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold mb-1"
+                      >URL（ホームページ）</label
+                    >
+                    <input
+                      type="url"
+                      class="form-control form-control-sm"
+                      placeholder="https://example.co.jp"
+                    />
+                  </div>
+
+                  <!-- 連絡先 -->
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold mb-1"
+                      >代表メールアドレス</label
+                    >
+                    <input
+                      type="email"
+                      class="form-control form-control-sm"
+                      placeholder="info@example.co.jp"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold mb-1"
+                      >代表電話番号</label
+                    >
+                    <input
+                      type="tel"
+                      class="form-control form-control-sm"
+                      placeholder="03-1234-5678 / +1-555-0100"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold mb-1"
+                      >郵便番号（Postal Code）</label
+                    >
+                    <div class="input-group input-group-sm">
+                      <input
+                        type="text"
+                        class="form-control postal-code-input"
+                        placeholder="100-0001"
+                      />
+                      <button class="btn btn-outline-secondary" type="button">
+                        住所自動入力
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- 住所 -->
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold mb-1"
+                      >住所ふりがな（国内のみ）</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm address-furigana-input"
+                      placeholder="例：とうきょうとちよだくちよだ1-1"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold mb-1"
+                      >住所（海外は国名・英語表記）</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm address-main-input"
+                      placeholder="例：東京都千代田区千代田1-1 サンプルビル3F"
+                    />
+                  </div>
+
+                  <!-- 営業時間・タイムゾーン・定休日 -->
+                  <div class="col-md-5">
+                    <label class="form-label small fw-bold mb-1"
+                      >営業時間（現地時間基準）</label
+                    >
+                    <div class="input-group input-group-sm">
+                      <select class="form-select" style="max-width: 150px">
+                        <option value="Asia/Tokyo" selected>日本 (JST)</option>
+                        <option value="America/New_York">米国東部 (EST)</option>
+                        <option value="America/Los_Angeles">
+                          米国西部 (PST)
+                        </option>
+                        <option value="Europe/London">英国 (GMT)</option>
+                        <option value="Asia/Shanghai">中国 (CST)</option>
+                      </select>
+                      <input type="time" class="form-control" value="09:00" />
+                      <span class="input-group-text">〜</span>
+                      <input type="time" class="form-control" value="18:00" />
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-bold mb-1">定休日</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="例：土日祝"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold mb-1"
+                      >支払条件</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="例：月末締め翌月20日払い"
+                    />
+                  </div>
+
+                  <!-- 取引条件・メモ -->
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold mb-1"
+                      >送料・配送条件</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="例：10箱以上購入で送料無料"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold mb-1"
+                      >納期・出荷メモ</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="例：午前10:00までの注文で当日15:00出荷"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold mb-1"
+                      >備考メモ</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="その他自由記載欄"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 下部アクションバー -->
+            <div class="d-flex justify-content-between align-items-center">
+              <button
+                type="button"
+                class="btn btn-outline-primary btn-sm"
+                id="add-entry-btn"
+              >
+                ＋ もう1社分の入力枠を追加
+              </button>
+              <div>
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm me-2"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#newSupplierPanel"
+                >
+                  閉じる
+                </button>
+                <button type="submit" class="btn btn-primary btn-sm px-4">
+                  まとめて登録する
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- この下に既存の取引先一覧テーブル（#supplier-main）がそのまま並ぶ -->
+      <div id="supplier-main"></div>
+    </main>
+
     <script src="../../bootstrap.bundle.js"></script>
-  </body>
-</html>
+    <!-- 画面切り替え・追加などのスクリプト（HTMLの末尾に配置） -->
+    <script>
+      // 1. 国内 / 海外の切り替え処理
+      document.addEventListener("change", (event) => {
+        const target = event.target;
+        if (!target.matches('input[name^="region_"]')) return;
+
+        const card = target.closest(".supplier-entry");
+        if (!card) return;
+
+        const isOverseas = target.id.startsWith("overseas_");
+        const furiganaInput = card.querySelector(".address-furigana-input");
+        const addressInput = card.querySelector(".address-main-input");
+        const postalInput = card.querySelector(".postal-code-input");
+
+        if (furiganaInput) {
+          const col = furiganaInput.closest('[class*="col-"]') || furiganaInput;
+          col.style.display = isOverseas ? "none" : "";
+        }
+
+        if (addressInput) {
+          addressInput.placeholder = isOverseas
+            ? "例：123 Main St, Suite 400, Toronto, ON, Canada"
+            : "例：東京都千代田区千代田1-1 サンプルビル3F";
+        }
+
+        if (postalInput) {
+          postalInput.placeholder = isOverseas
+            ? "例：M5V 3L9 / 10001 / 空欄可"
+            : "例：100-0001";
+        }
+      });
+
+      // 2. 「＋ もう1社分の入力枠を追加」の処理
+      const addEntryBtn = document.getElementById("add-entry-btn");
+      const formList = document.getElementById("supplier-form-list");
+
+      addEntryBtn?.addEventListener("click", () => {
+        const firstCard = formList?.querySelector(".supplier-entry");
+        if (!firstCard) return;
+
+        const newIndex =
+          formList.querySelectorAll(".supplier-entry").length + 1;
+        const clonedCard = firstCard.cloneNode(true);
+
+        // バッジ番号を更新
+        const badge = clonedCard.querySelector(".entry-number");
+        if (badge) badge.textContent = `取引先 #${newIndex}`;
+
+        // 入力値を初期化し、国内表示に戻す
+        clonedCard.querySelectorAll("input").forEach((input) => {
+          if (input.type === "radio" || input.type === "checkbox") {
+            input.checked = false;
+          } else if (input.type !== "time") {
+            input.value = "";
+          }
+        });
+
+        const furiganaInput = clonedCard.querySelector(
+          ".address-furigana-input",
+        );
+        if (furiganaInput) {
+          const col = furiganaInput.closest('[class*="col-"]') || furiganaInput;
+          col.style.display = "";
+        }
+
+        // ラジオボタンの name / id / for をカードごとに一意にする
+        const domesticRadio = clonedCard.querySelector(
+          'input[id^="domestic_"]',
+        );
+        const overseasRadio = clonedCard.querySelector(
+          'input[id^="overseas_"]',
+        );
+        const domesticLabel = domesticRadio
+          ? clonedCard.querySelector(`label[for="${domesticRadio.id}"]`)
+          : null;
+        const overseasLabel = overseasRadio
+          ? clonedCard.querySelector(`label[for="${overseasRadio.id}"]`)
+          : null;
+
+        if (domesticRadio && overseasRadio) {
+          domesticRadio.name = `region_${newIndex}`;
+          overseasRadio.name = `region_${newIndex}`;
+          domesticRadio.id = `domestic_${newIndex}`;
+          overseasRadio.id = `overseas_${newIndex}`;
+          domesticRadio.checked = true;
+
+          if (domesticLabel) domesticLabel.htmlFor = domesticRadio.id;
+          if (overseasLabel) overseasLabel.htmlFor = overseasRadio.id;
+        }
+
+        formList.appendChild(clonedCard);
+      });
+    </script>
+ 
