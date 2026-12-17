@@ -11,14 +11,13 @@
     <link rel="stylesheet" href="../../style.css" />
 
     <style>
-      /* サンプル用の補助スタイル（style.cssへ移行可） */
       body {
         background-color: #f8f9fa;
         padding-bottom: 4rem;
       }
       .part-thumb {
-        width: 56px;
-        height: 56px;
+        width: 58px;
+        height: 58px;
         object-fit: cover;
         border-radius: 6px;
         border: 1px solid #dee2e6;
@@ -26,20 +25,18 @@
       }
       .code-badge {
         font-family: monospace;
-        font-size: 1.05rem;
+        font-size: 0.95rem;
         letter-spacing: 0.03em;
       }
       .furigana {
-        font-size: 0.75rem;
+        font-size: 0.72rem;
         color: #6c757d;
         display: block;
         line-height: 1.1;
       }
-      /* 未入力・非表示制御用（JS等で空要素に付与して隠す想定） */
       .is-empty-hidden {
         display: none !important;
       }
-      /* 背後の操作を妨げないフローティングOffcanvasの影強調 */
       .offcanvas-non-blocking {
         box-shadow: -0.5rem 0 1.5rem rgba(0, 0, 0, 0.15);
         border-left: 1px solid #dee2e6;
@@ -53,41 +50,75 @@
         border-radius: 4px;
         overflow: hidden;
       }
+
+      /* 自由に移動・拡大縮小できるフローティング図面ウィンドウ */
+      .floating-window {
+        position: fixed;
+        top: 90px;
+        left: 120px;
+        width: 540px;
+        height: 440px;
+        background: #fff;
+        border: 1px solid #adb5bd;
+        border-radius: 8px;
+        box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.22);
+        z-index: 1060;
+        display: none;
+        flex-direction: column;
+        resize: both;
+        overflow: hidden;
+        min-width: 320px;
+        min-height: 260px;
+      }
+      .floating-window.show {
+        display: flex;
+      }
+      .floating-window-header {
+        cursor: move;
+        user-select: none;
+        background: #f1f3f5;
+        border-bottom: 1px solid #dee2e6;
+        padding: 0.4rem 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .drawing-viewport {
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+        background-color: #e9ecef;
+        background-image: radial-gradient(#ced4da 1px, transparent 1px);
+        background-size: 16px 16px;
+        cursor: grab;
+        user-select: none;
+      }
+      .drawing-viewport:active {
+        cursor: grabbing;
+      }
+      .drawing-canvas-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        pointer-events: none;
+      }
     </style>
   </head>
 
   <body>
-    <!--
-・社内部品番号　・社内部品名（・ふりがな）
-・メーカー部品番号　・メーカー部品名（・ふりがな）
-部品サムネイル画像（小さめを部品番号横に表示？）
-車内用情報は車内用情報、メーカー情報はメーカー情報としてわける？
-リビジョンなどバージョンが変わった際の変更点のメモ項目？
-画像で変更差異を確認できる？
-番号は番号でくくる？非入力部分は非表示にする？
-・基本単位（在庫・使用数計算の基準単位）
-・包装単位/入数単位（入荷単位）
-・入数/一包または一箱の中にどの程度の数量（数値）
-・基本単位重量（一個の重さ数値）・公差プラマイ範囲？
-・包装単位重量（一包、または一箱の重さ）
-・有効フラグ（使用可否判定）
-・備考
-・作成日
-・更新日
-・BOMリスト
--->
-    <!-- 上部固定ヘッダー：基本識別情報・有効フラグ・操作ボタン -->
+    <!-- 上部固定ヘッダー -->
     <header class="sticky-top bg-white border-bottom shadow-sm py-2 mb-3">
       <div class="container-fluid px-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <!-- 左側：サムネイル ＋ 番号グループ -->
+          <!-- 左側：サムネイル ＋ 番号・カテゴリ・材質行 -->
           <div class="d-flex align-items-center gap-3">
             <img
               src="https://placehold.co/100x100?text=PART"
               alt="部品サムネイル"
               class="part-thumb"
               role="button"
-              title="クリックで画像拡大・差異確認パネルを開く"
+              title="クリックで画像比較パネルを開く"
               data-bs-toggle="offcanvas"
               data-bs-target="#imageDiffOffcanvas"
             />
@@ -95,37 +126,51 @@
               <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="badge bg-primary code-badge">社内: INT-2026-0842</span>
                 <span class="badge bg-secondary code-badge">メーカー: MFR-9941-A</span>
+                <!-- カテゴリ表示 -->
+                <span class="badge bg-info text-dark">副資材 / 締結部品</span>
+                <!-- 主な材質・混在材質 -->
+                <span class="badge bg-light text-dark border">材質: SUS304（一部ナイロン混在）</span>
                 <!-- 有効フラグ -->
-                <span class="badge rounded-pill bg-success">有効（使用可）</span>
+                <span class="badge rounded-pill bg-success">有効</span>
               </div>
-              <div class="mt-1">
-                <span class="furigana">とくしゅ六角ボルト M6</span>
-                <strong class="fs-5">特殊六角ボルト M6×20</strong>
+              <div class="mt-1 d-flex align-items-baseline gap-3 flex-wrap">
+                <div>
+                  <span class="furigana">とくしゅろっかくぼると えむろく</span>
+                  <strong class="fs-5">特殊六角ボルト M6×20</strong>
+                </div>
+                <span class="small text-muted">図面番号: <a href="#" class="text-decoration-none fw-bold" onclick="openDrawingWindow('DRW-2026-001'); return false;">DRW-2026-001</a></span>
               </div>
             </div>
           </div>
 
-          <!-- 右側：サブ機能呼び出し（画面遷移・背後ロックなし） -->
-          <div class="d-flex align-items-center gap-2">
-            <button
-              class="btn btn-outline-secondary btn-sm"
-              type="button"
-              data-bs-toggle="offcanvas"
-              data-bs-target="#bomOffcanvas"
-            >
-              BOMリスト確認
-            </button>
-            <button
-              class="btn btn-outline-secondary btn-sm"
-              type="button"
-              data-bs-toggle="offcanvas"
-              data-bs-target="#imageDiffOffcanvas"
-            >
-              画像・リビジョン比較
-            </button>
+          <!-- 右側：操作ボタン群 -->
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <!-- マスタ共通・参照ボタン -->
+            <div class="btn-group btn-group-sm" role="group">
+              <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas" data-bs-target="#bomOffcanvas">
+                BOMリスト
+              </button>
+              <button class="btn btn-outline-secondary" type="button" data-bs-toggle="offcanvas" data-bs-target="#imageDiffOffcanvas">
+                リビジョン比較
+              </button>
+              <button class="btn btn-outline-dark" type="button" title="部品の新規登録画面を開く">
+                ＋ 新規登録
+              </button>
+              <button class="btn btn-outline-dark" type="button" title="カテゴリ管理画面を開く">
+                カテゴリ管理
+              </button>
+            </div>
+
+            <!-- 非表示切り替えスイッチ（状態はブラウザに記憶） -->
             <div class="form-check form-switch ms-2 mb-0">
-              <input class="form-check-input" type="checkbox" id="hideEmptyToggle" checked />
+              <input class="form-check-input" type="checkbox" id="hideEmptyToggle" />
               <label class="form-check-label small" for="hideEmptyToggle">未入力項目を隠す</label>
+            </div>
+
+            <!-- 編集・更新・削除ボタン（スイッチの右側） -->
+            <div class="btn-group btn-group-sm ms-1" role="group">
+              <button class="btn btn-primary" type="button">編集 / 更新</button>
+              <button class="btn btn-outline-danger" type="button">削除</button>
             </div>
           </div>
         </div>
@@ -138,31 +183,43 @@
         <!-- 社内用情報 -->
         <div class="col-lg-6">
           <div class="card h-100 border-primary border-opacity-25">
-            <div class="card-header bg-primary bg-opacity-10 fw-bold text-primary d-flex justify-content-between">
+            <div class="card-header bg-primary bg-opacity-10 fw-bold text-primary d-flex justify-content-between py-2">
               <span>社内管理情報</span>
               <span class="small fw-normal">Internal Info</span>
             </div>
             <div class="card-body">
               <div class="row g-2">
-                <div class="col-sm-5">
+                <div class="col-sm-4">
                   <label class="form-label small text-muted mb-0">社内部品番号</label>
                   <input type="text" class="form-control form-control-sm fw-bold" value="INT-2026-0842" />
                 </div>
-                <div class="col-sm-7">
+                <div class="col-sm-4">
+                  <label class="form-label small text-muted mb-0">カテゴリ</label>
+                  <select class="form-select form-select-sm">
+                    <option selected>副資材（締結部品）</option>
+                    <option>消耗品</option>
+                    <option>主要構成部品</option>
+                  </select>
+                </div>
+                <div class="col-sm-4">
+                  <label class="form-label small text-muted mb-0">有効フラグ</label>
+                  <select class="form-select form-select-sm">
+                    <option value="1" selected>有効（使用可）</option>
+                    <option value="0">無効（廃番）</option>
+                    <option value="2">設計変更待ち</option>
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label small text-muted mb-0">社内部品名</label>
+                  <input type="text" class="form-control form-control-sm" value="特殊六角ボルト M6×20" />
+                </div>
+                <div class="col-sm-6">
                   <label class="form-label small text-muted mb-0">社内部品名（ふりがな）</label>
                   <input type="text" class="form-control form-control-sm" value="とくしゅろっかくぼると えむろく" />
                 </div>
                 <div class="col-12">
-                  <label class="form-label small text-muted mb-0">社内部品名</label>
-                  <input type="text" class="form-control form-control-sm" value="特殊六角ボルト M6×20" />
-                </div>
-                <div class="col-12">
-                  <label class="form-label small text-muted mb-0">有効フラグ（使用可否判定）</label>
-                  <select class="form-select form-select-sm">
-                    <option value="1" selected>有効（使用可）</option>
-                    <option value="0">無効（廃番・使用停止）</option>
-                    <option value="2">設計変更待ち（一時保留）</option>
-                  </select>
+                  <label class="form-label small text-muted mb-0">主な材質・混在材質</label>
+                  <input type="text" class="form-control form-control-sm" value="SUS304（ゆるみ止め部にナイロン混在）" />
                 </div>
               </div>
             </div>
@@ -172,7 +229,7 @@
         <!-- メーカー情報 -->
         <div class="col-lg-6">
           <div class="card h-100">
-            <div class="card-header bg-light fw-bold d-flex justify-content-between">
+            <div class="card-header bg-light fw-bold d-flex justify-content-between py-2">
               <span>メーカー情報</span>
               <span class="small fw-normal text-muted">Manufacturer Info</span>
             </div>
@@ -190,7 +247,6 @@
                   <label class="form-label small text-muted mb-0">メーカー部品名</label>
                   <input type="text" class="form-control form-control-sm" value="六角ボルト SUS304 M6×20" />
                 </div>
-                <!-- 未入力項目のサンプル（トグルで表示/非表示切り替え） -->
                 <div class="col-12 empty-field">
                   <label class="form-label small text-muted mb-0">メーカー旧型番（未入力項目サンプル）</label>
                   <input type="text" class="form-control form-control-sm" value="" placeholder="未入力" />
@@ -201,27 +257,20 @@
         </div>
       </div>
 
-      <!-- 2. アコーディオンメニュー（潜らずに同画面で開閉可能） -->
+      <!-- 2. アコーディオンメニュー -->
       <div class="accordion" id="partDetailAccordion">
-        <!-- アコーディオン①：単位・入数・重量・公差 -->
+        <!-- アコーディオン①：単位・入数・重量・公差・保管環境 -->
         <div class="accordion-item">
           <h2 class="accordion-header">
-            <button
-              class="accordion-button fw-bold"
-              type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#collapseUnitWeight"
-              aria-expanded="true"
-            >
-              単位・入数・重量・公差スペック
+            <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseUnitWeight">
+              単位・入数・重量・保管条件（保存場所 / 方法 / 最低発注数量）
             </button>
           </h2>
           <div id="collapseUnitWeight" class="accordion-collapse collapse show">
             <div class="accordion-body">
               <div class="row g-3">
-                <!-- 単位・入数グループ -->
                 <div class="col-md-6">
-                  <h6 class="border-bottom pb-1 text-muted small">数量・単位設定</h6>
+                  <h6 class="border-bottom pb-1 text-muted small">数量・単位・重量</h6>
                   <div class="row g-2">
                     <div class="col-4">
                       <label class="form-label small mb-0">基本単位</label>
@@ -232,28 +281,21 @@
                       <input type="text" class="form-control form-control-sm" value="箱" />
                     </div>
                     <div class="col-4">
-                      <label class="form-label small mb-0">入数（1包装あたり）</label>
+                      <label class="form-label small mb-0">入数</label>
                       <div class="input-group input-group-sm">
                         <input type="number" class="form-control text-end" value="500" />
                         <span class="input-group-text">個</span>
                       </div>
                     </div>
-                  </div>
-                </div>
-
-                <!-- 重量・公差グループ -->
-                <div class="col-md-6">
-                  <h6 class="border-bottom pb-1 text-muted small">重量・公差設定</h6>
-                  <div class="row g-2">
                     <div class="col-4">
-                      <label class="form-label small mb-0">基本単位重量（1個）</label>
+                      <label class="form-label small mb-0">基本単位重量</label>
                       <div class="input-group input-group-sm">
                         <input type="number" step="0.01" class="form-control text-end" value="6.40" />
                         <span class="input-group-text">g</span>
                       </div>
                     </div>
                     <div class="col-4">
-                      <label class="form-label small mb-0">重量公差（±範囲）</label>
+                      <label class="form-label small mb-0">公差（±）</label>
                       <div class="input-group input-group-sm">
                         <span class="input-group-text">±</span>
                         <input type="number" step="0.01" class="form-control text-end" value="0.15" />
@@ -261,10 +303,36 @@
                       </div>
                     </div>
                     <div class="col-4">
-                      <label class="form-label small mb-0">包装単位重量（1箱）</label>
+                      <label class="form-label small mb-0">包装単位重量</label>
                       <div class="input-group input-group-sm">
                         <input type="number" step="0.1" class="form-control text-end" value="3250.0" />
                         <span class="input-group-text">g</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <h6 class="border-bottom pb-1 text-muted small">保管条件・発注基準</h6>
+                  <div class="row g-2">
+                    <div class="col-sm-6">
+                      <label class="form-label small mb-0">保存場所</label>
+                      <input type="text" class="form-control form-control-sm" value="第1倉庫 棚A-12-04" />
+                    </div>
+                    <div class="col-sm-6">
+                      <label class="form-label small mb-0">保存方法</label>
+                      <select class="form-select form-select-sm">
+                        <option selected>常温・防湿（結露厳禁）</option>
+                        <option>冷蔵必須（2〜8℃）</option>
+                        <option>冷暗所</option>
+                        <option>冷凍保存</option>
+                      </select>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label small mb-0">最低発注数量（アラート基準）</label>
+                      <div class="input-group input-group-sm">
+                        <input type="number" class="form-control text-end" value="1000" />
+                        <span class="input-group-text">個（在庫一覧の拠点別設定を推奨）</span>
                       </div>
                     </div>
                   </div>
@@ -274,16 +342,95 @@
           </div>
         </div>
 
-        <!-- アコーディオン②：リビジョン変更履歴・変更点メモ -->
+        <!-- アコーディオン②：サイズ・必要面積計算 -->
         <div class="accordion-item">
           <h2 class="accordion-header">
-            <button
-              class="accordion-button collapsed fw-bold"
-              type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#collapseRevision"
-              aria-expanded="false"
-            >
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSizeArea">
+              サイズ・必要面積計算（単体 / 箱サイズ）
+            </button>
+          </h2>
+          <div id="collapseSizeArea" class="accordion-collapse collapse">
+            <div class="accordion-body">
+              <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                  <h6 class="border-bottom pb-1 text-muted small">箱サイズ（外寸 mm）</h6>
+                  <div class="row g-2">
+                    <div class="col-4">
+                      <label class="form-label small mb-0">幅 (W)</label>
+                      <input type="number" id="boxW" class="form-control form-control-sm text-end calc-area" value="220" />
+                    </div>
+                    <div class="col-4">
+                      <label class="form-label small mb-0">奥行 (D)</label>
+                      <input type="number" id="boxD" class="form-control form-control-sm text-end calc-area" value="150" />
+                    </div>
+                    <div class="col-4">
+                      <label class="form-label small mb-0">高さ (H)</label>
+                      <input type="number" id="boxH" class="form-control form-control-sm text-end" value="110" />
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small mb-0">単体サイズメモ</label>
+                  <input type="text" class="form-control form-control-sm" value="頭径10mm × 長さ26mm" />
+                </div>
+                <div class="col-md-4">
+                  <div class="row g-2 bg-light p-2 rounded border">
+                    <div class="col-5">
+                      <label class="form-label small mb-0">並べる箱数</label>
+                      <input type="number" id="boxCount" class="form-control form-control-sm text-end calc-area" value="4" min="1" />
+                    </div>
+                    <div class="col-7">
+                      <div class="small text-muted">必要床面積（合計）</div>
+                      <div class="fw-bold text-primary fs-6" id="areaResult">0.132 ㎡</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- アコーディオン③：直近入荷履歴（最新5件） -->
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseRecentStock">
+              在庫・直近入荷履歴（最新5件）
+            </button>
+          </h2>
+          <div id="collapseRecentStock" class="accordion-collapse collapse">
+            <div class="accordion-body">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small text-muted">現在在庫数: <strong class="text-dark fs-6">2,500 個</strong>（5 箱）</span>
+                <a href="./inventory_list.html?part=INT-2026-0842" target="_blank" class="btn btn-sm btn-outline-primary">
+                  詳細・全履歴を別ページで開く ↗
+                </a>
+              </div>
+              <table class="table table-sm table-bordered table-hover small mb-0 bg-white">
+                <thead class="table-light">
+                  <tr>
+                    <th>入荷日</th>
+                    <th>ロット番号</th>
+                    <th class="text-end">入荷数</th>
+                    <th>仕入先</th>
+                    <th>検品結果</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>2026-12-10</td><td class="font-monospace">LOT-2612A</td><td class="text-end">1,000 個</td><td>〇〇産業</td><td class="text-success">合格</td></tr>
+                  <tr><td>2026-11-18</td><td class="font-monospace">LOT-2611C</td><td class="text-end">500 個</td><td>〇〇産業</td><td class="text-success">合格</td></tr>
+                  <tr><td>2026-10-25</td><td class="font-monospace">LOT-2610B</td><td class="text-end">1,500 個</td><td>△△商事</td><td class="text-success">合格</td></tr>
+                  <tr><td>2026-09-30</td><td class="font-monospace">LOT-2609A</td><td class="text-end">500 個</td><td>〇〇産業</td><td class="text-success">合格</td></tr>
+                  <tr><td>2026-08-22</td><td class="font-monospace">LOT-2608D</td><td class="text-end">1,000 個</td><td>〇〇産業</td><td class="text-success">合格</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- アコーディオン④：リビジョン履歴・変更点メモ -->
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseRevision">
               リビジョン履歴・変更点メモ（現行: Rev.03）
             </button>
           </h2>
@@ -291,13 +438,8 @@
             <div class="accordion-body">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="small text-muted">バージョン変更時の差分メモおよび画像比較</span>
-                <button
-                  class="btn btn-sm btn-outline-primary"
-                  type="button"
-                  data-bs-toggle="offcanvas"
-                  data-bs-target="#imageDiffOffcanvas"
-                >
-                  別窓で新旧画像を並べて比較する
+                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#imageDiffOffcanvas">
+                  新旧画像を並べて比較する
                 </button>
               </div>
               <table class="table table-sm table-bordered align-middle mb-0 bg-white">
@@ -313,7 +455,7 @@
                   <tr>
                     <td><span class="badge bg-primary">Rev.03</span></td>
                     <td>2026-11-15</td>
-                    <td>頭部刻印の仕様変更および表面処理の防錆強化。重量・寸法の変更なし。</td>
+                    <td>頭部刻印の仕様変更および表面処理の防錆強化。</td>
                     <td><span class="text-success">あり（比較可）</span></td>
                   </tr>
                   <tr>
@@ -328,16 +470,10 @@
           </div>
         </div>
 
-        <!-- アコーディオン③：備考・管理メタ情報（作成日・更新日） -->
+        <!-- アコーディオン⑤：備考・管理メタ情報 -->
         <div class="accordion-item">
           <h2 class="accordion-header">
-            <button
-              class="accordion-button collapsed fw-bold"
-              type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#collapseNotes"
-              aria-expanded="false"
-            >
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNotes">
               備考・システム管理情報（作成日・更新日）
             </button>
           </h2>
@@ -345,11 +481,11 @@
             <div class="accordion-body">
               <div class="mb-2">
                 <label class="form-label small text-muted mb-1">備考</label>
-                <textarea class="form-control form-control-sm" rows="3">棚番：A-12-04。入庫時は必ず1箱単位で重量検品を実施すること。</textarea>
+                <textarea class="form-control form-control-sm" rows="3">入庫時は必ず1箱単位で重量検品を実施すること。</textarea>
               </div>
               <div class="d-flex gap-4 small text-muted pt-1 border-top">
                 <span>作成日: <strong>2024-04-10 09:30</strong></span>
-                <span>更新日: <strong>2026-12-16 18:15</strong></span>
+                <span>更新日: <strong>2026-12-17 20:54</strong></span>
               </div>
             </div>
           </div>
@@ -358,108 +494,180 @@
     </main>
 
     <!-- =====================================================================
-         非モーダル別窓（Offcanvas）
-         data-bs-backdrop="false" と data-bs-scroll="true" により、
-         開いたまま背後のメイン画面を自由にスクロール・コピー＆ペースト可能
+         非モーダル別窓（Offcanvas）：リビジョン比較
          ===================================================================== -->
-
-    <!-- 別窓①：画像変更差異比較パネル -->
-    <div
-      class="offcanvas offcanvas-end offcanvas-non-blocking"
-      tabindex="-1"
-      id="imageDiffOffcanvas"
-      data-bs-backdrop="false"
-      data-bs-scroll="true"
-      style="width: 480px"
-    >
+    <div class="offcanvas offcanvas-end offcanvas-non-blocking" tabindex="-1" id="imageDiffOffcanvas" data-bs-backdrop="false" data-bs-scroll="true" style="width: 480px">
       <div class="offcanvas-header border-bottom bg-light py-2">
         <h6 class="offcanvas-title fw-bold">リビジョン画像 変更差異確認</h6>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="閉じる"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
       </div>
       <div class="offcanvas-body">
-        <p class="small text-muted">
-          ※このパネルを開いたまま、後ろの画面のスクロールや数値の確認が可能です。
-        </p>
         <div class="row g-2 mb-3">
           <div class="col-6">
             <div class="small fw-bold text-muted mb-1">旧（Rev.02）</div>
-            <div class="diff-img-box border">
-              <img src="https://placehold.co/200x160?text=Rev.02+OLD" alt="旧画像" class="img-fluid" />
-            </div>
+            <div class="diff-img-box border"><img src="https://placehold.co/200x160?text=Rev.02+OLD" class="img-fluid" alt="旧" /></div>
           </div>
           <div class="col-6">
-            <div class="small fw-bold text-primary mb-1">新（Rev.03 現行）</div>
-            <div class="diff-img-box border border-primary">
-              <img src="https://placehold.co/200x160?text=Rev.03+NEW" alt="新画像" class="img-fluid" />
-            </div>
+            <div class="small fw-bold text-primary mb-1">新（Rev.03）</div>
+            <div class="diff-img-box border border-primary"><img src="https://placehold.co/200x160?text=Rev.03+NEW" class="img-fluid" alt="新" /></div>
           </div>
         </div>
         <div class="alert alert-light border small">
-          <strong>変更ポイント：</strong><br />
-          ボルト頭部の刻印が「S4」から「304-A」へ変更されています。外観検品時は新刻印を確認してください。
+          <strong>変更ポイント：</strong>頭部刻印が「S4」から「304-A」へ変更されています。
         </div>
       </div>
     </div>
 
-    <!-- 別窓②：BOMリスト確認パネル -->
-    <div
-      class="offcanvas offcanvas-end offcanvas-non-blocking"
-      tabindex="-1"
-      id="bomOffcanvas"
-      data-bs-backdrop="false"
-      data-bs-scroll="true"
-      style="width: 480px"
-    >
+    <!-- =====================================================================
+         非モーダル別窓（Offcanvas）：BOMリスト（図面番号リンク付き）
+         ===================================================================== -->
+    <div class="offcanvas offcanvas-end offcanvas-non-blocking" tabindex="-1" id="bomOffcanvas" data-bs-backdrop="false" data-bs-scroll="true" style="width: 500px">
       <div class="offcanvas-header border-bottom bg-light py-2">
-        <h6 class="offcanvas-title fw-bold">BOMリスト（使用先製品・親部品一覧）</h6>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="閉じる"></button>
+        <h6 class="offcanvas-title fw-bold">BOMリスト（図面番号・使用先一覧）</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
       </div>
       <div class="offcanvas-body">
-        <p class="small text-muted">
-          この部品（INT-2026-0842）が使用されている製品・アセンブリの一覧です。
-        </p>
+        <p class="small text-muted">図面番号をクリックすると、自由に移動・拡大できる図面画像ビューアが開きます。</p>
         <table class="table table-sm table-hover small border">
           <thead class="table-light">
             <tr>
-              <th>親品番</th>
+              <th>図面番号</th>
               <th>製品・ユニット名</th>
-              <th class="text-end">使用員数</th>
+              <th class="text-end">使用数</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td class="font-monospace">ASY-1001</td>
+              <td><a href="#" class="font-monospace fw-bold text-decoration-none" onclick="openDrawingWindow('DRW-2026-001'); return false;">DRW-2026-001</a></td>
               <td>メインフレームユニット A</td>
               <td class="text-end">8 個</td>
             </tr>
             <tr>
-              <td class="font-monospace">ASY-2045</td>
+              <td><a href="#" class="font-monospace fw-bold text-decoration-none" onclick="openDrawingWindow('DRW-2026-045'); return false;">DRW-2026-045</a></td>
               <td>サブブラケット組立体</td>
               <td class="text-end">4 個</td>
-            </tr>
-            <tr>
-              <td class="font-monospace">PRD-900</td>
-              <td>標準制御盤筐体</td>
-              <td class="text-end">16 個</td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- Bootstrap JavaScriptを読み込む -->
+    <!-- =====================================================================
+         自由移動・拡大縮小対応 フローティング図面ビューア
+         ===================================================================== -->
+    <div id="drawingWindow" class="floating-window">
+      <div id="drawingWindowHeader" class="floating-window-header">
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-dark" id="drawingTitle">DRW-2026-001</span>
+          <span class="small text-muted">（ここをドラッグで窓を移動）</span>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="zoomDrawing(0.2)">＋</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="zoomDrawing(-0.2)">－</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="resetDrawingView()">100%</button>
+          <button type="button" class="btn-close ms-2" onclick="closeDrawingWindow()" aria-label="閉じる"></button>
+        </div>
+      </div>
+      <div id="drawingViewport" class="drawing-viewport" title="ドラッグで移動 / ホイールで拡大・縮小">
+        <img
+          id="drawingImg"
+          src="https://placehold.co/900x650/ffffff/212529?text=CAD+Drawing+Preview+(Drag+to+Pan+/+Wheel+to+Zoom)"
+          class="drawing-canvas-img"
+          alt="図面プレビュー"
+        />
+      </div>
+    </div>
+
     <script src="../../bootstrap.bundle.js"></script>
-    <!-- パーツ読み込み＆フォーム操作用スクリプト -->
     <script src="./supplier_form.js"></script>
 
-    <!-- サンプル動作確認用の簡易スクリプト（未入力項目の表示/非表示切り替え） -->
     <script>
-      document.getElementById('hideEmptyToggle')?.addEventListener('change', function (e) {
-        const emptyFields = document.querySelectorAll('.empty-field');
-        emptyFields.forEach((el) => {
-          el.classList.toggle('is-empty-hidden', e.target.checked);
+      // 1. 「未入力項目を隠す」状態の保存・復元 (localStorage)
+      const hideToggle = document.getElementById('hideEmptyToggle');
+      const STORAGE_KEY = 'partMaster_hideEmpty';
+      const applyHideEmpty = (isHidden) => {
+        document.querySelectorAll('.empty-field').forEach((el) => {
+          el.classList.toggle('is-empty-hidden', isHidden);
         });
+      };
+      const savedPref = localStorage.getItem(STORAGE_KEY) === 'true';
+      hideToggle.checked = savedPref;
+      applyHideEmpty(savedPref);
+      hideToggle.addEventListener('change', (e) => {
+        localStorage.setItem(STORAGE_KEY, e.target.checked);
+        applyHideEmpty(e.target.checked);
       });
+
+      // 2. 必要床面積の自動計算
+      const calcArea = () => {
+        const w = parseFloat(document.getElementById('boxW').value) || 0;
+        const d = parseFloat(document.getElementById('boxD').value) || 0;
+        const c = parseInt(document.getElementById('boxCount').value) || 0;
+        const areaM2 = ((w * d) / 1000000) * c;
+        document.getElementById('areaResult').textContent = `${areaM2.toFixed(3)} ㎡`;
+      };
+      document.querySelectorAll('.calc-area').forEach((el) => el.addEventListener('input', calcArea));
+      calcArea();
+
+      // 3. フローティング図面ウィンドウ（移動・拡大縮小・パン）
+      const win = document.getElementById('drawingWindow');
+      const header = document.getElementById('drawingWindowHeader');
+      const viewport = document.getElementById('drawingViewport');
+      const img = document.getElementById('drawingImg');
+      let scale = 0.65, panX = 10, panY = 10;
+
+      const updateTransform = () => {
+        img.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      };
+      window.openDrawingWindow = (code) => {
+        document.getElementById('drawingTitle').textContent = code;
+        win.classList.add('show');
+        resetDrawingView();
+      };
+      window.closeDrawingWindow = () => win.classList.remove('show');
+      window.zoomDrawing = (delta) => {
+        scale = Math.min(Math.max(0.2, scale + delta), 4);
+        updateTransform();
+      };
+      window.resetDrawingView = () => {
+        scale = 0.65; panX = 10; panY = 10;
+        updateTransform();
+      };
+
+      // 窓自体のドラッグ移動
+      let draggingWin = false, winStartX = 0, winStartY = 0;
+      header.addEventListener('mousedown', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        draggingWin = true;
+        winStartX = e.clientX - win.offsetLeft;
+        winStartY = e.clientY - win.offsetTop;
+      });
+      // 図面画像のパン移動（手のひら操作）
+      let panning = false, panStartX = 0, panStartY = 0;
+      viewport.addEventListener('mousedown', (e) => {
+        panning = true;
+        panStartX = e.clientX - panX;
+        panStartY = e.clientY - panY;
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (draggingWin) {
+          win.style.left = `${e.clientX - winStartX}px`;
+          win.style.top = `${e.clientY - winStartY}px`;
+        } else if (panning) {
+          panX = e.clientX - panStartX;
+          panY = e.clientY - panStartY;
+          updateTransform();
+        }
+      });
+      document.addEventListener('mouseup', () => {
+        draggingWin = false;
+        panning = false;
+      });
+      // ホイールで拡大縮小
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoomDrawing(e.deltaY < 0 ? 0.15 : -0.15);
+      }, { passive: false });
     </script>
   </body>
 </html>
